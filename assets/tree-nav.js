@@ -1,5 +1,5 @@
-// Navigation tree in the page header. Draws straight edges from a root node under the space between the first and
-// last name to the five section links, highlights the branch to the section in view (an equilibrium path through a
+// Navigation tree in the page header. Draws straight edges from a root node under the middle initial of the name to
+// the five section links, highlights the branch to the section in view (an equilibrium path through a
 // game tree), and folds the header into a shorter tree with a monogram once the reader scrolls. Without JavaScript the
 // links still work on their own; this script only adds the drawing, highlighting, and folding.
 (function () {
@@ -23,9 +23,9 @@
   const nav = header?.querySelector(".tree-nav");
   const svg = nav?.querySelector(".tree-nav-edges");
   const rootLink = nav?.querySelector(".tree-root");
-  const nameGap = rootLink?.querySelector(".name-gap");
-  if (!svg || !nameGap) {
-    console.error("tree-nav.js: the header needs .tree-nav with .tree-nav-edges and a .tree-root containing .name-gap; the navigation tree was not drawn.");
+  const nameMiddle = rootLink?.querySelector(".name-middle");
+  if (!svg || !nameMiddle) {
+    console.error("tree-nav.js: the header needs .tree-nav with .tree-nav-edges and a .tree-root containing .name-middle; the navigation tree was not drawn.");
     return;
   }
   const links = [...nav.querySelectorAll("ul a")];
@@ -48,8 +48,8 @@
   function draw() {
     const box = nav.getBoundingClientRect();
     const rootBox = rootLink.getBoundingClientRect();
-    // The root sits under the space between the first and last name; once folded, under the monogram.
-    const anchorBox = nameGap.getClientRects().length ? nameGap.getBoundingClientRect() : rootBox;
+    // The root sits under the middle initial; once folded, under the monogram.
+    const anchorBox = nameMiddle.getClientRects().length ? nameMiddle.getBoundingClientRect() : rootBox;
     const rootX = anchorBox.left - box.left + anchorBox.width / 2;
     const rootY = rootBox.bottom - box.top + ROOT_GAP;
     svg.replaceChildren();

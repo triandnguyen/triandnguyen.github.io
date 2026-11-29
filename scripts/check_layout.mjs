@@ -43,7 +43,8 @@ const center = box => box.left + box.width / 2;
 // Everything the checks need from the page, measured in one pass. Reports missing structure instead of throwing.
 const MEASURE = `(() => {
   const required = {
-    header: ".tree-header", nav: ".tree-nav", gap: ".name-gap", profile: ".profile", aboutHeading: "#about-heading",
+    header: ".tree-header", nav: ".tree-nav", middle: ".name-middle", monogram: ".monogram", profile: ".profile",
+    name: ".profile h1", aboutHeading: "#about-heading",
     aboutText: ".about-main p:last-of-type", interests: ".sidebar-note > p:last-of-type", dynamics: "[data-learning-dynamics]",
   };
   const found = Object.fromEntries(Object.entries(required).map(([key, selector]) => [key, document.querySelector(selector)]));
@@ -56,10 +57,19 @@ const MEASURE = `(() => {
   };
   const { header, nav } = found;
   const navBox = box(nav);
+  const textRange = element => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range;
+  };
+  const lineCount = element => new Set([...textRange(element).getClientRects()].map(rect => Math.round(rect.top))).size;
   const root = nav.querySelector(".nav-root");
   return {
     rule: navBox,
-    gap: box(found.gap),
+    middle: box(found.middle),
+    nameLines: lineCount(found.name),
+    monogram: found.monogram.getClientRects().length
+      ? { box: box(found.monogram), text: box(textRange(found.monogram)) } : null,
     rootX: root ? navBox.left + Number(root.getAttribute("cx")) : null,
     labels: [...nav.querySelectorAll("ul a")].map(link => ({ text: link.textContent.trim(), ...box(link) })),
     linksResolve: [...nav.querySelectorAll("ul a")].every(link => !link.hash || document.querySelector(link.hash)),
@@ -247,9 +257,9 @@ async function checkDesktop(cdp) {
   }
   check("tree has the five leaves in order", true);
   const [about, research, honors, community, cv] = top.labels;
-  const gapCenter = top.gap ? center(top.gap) : NaN;
-  check("root node sits under the space between the names", top.rootX !== null && near(top.rootX, gapCenter),
-    `root ${top.rootX}, name gap ${gapCenter}`);
+  const middleCenter = top.middle ? center(top.middle) : NaN;
+  check("root node sits under the middle initial", top.rootX !== null && near(top.rootX, middleCenter),
+    `root ${top.rootX}, middle initial ${middleCenter}`);
   check("root node is centered on the page", top.rootX !== null && near(top.rootX, top.viewport.width / 2),
     `root ${top.rootX}, page center ${top.viewport.width / 2}`);
   check("About is flush with the left end of the rule", near(about.left, top.rule.left),
@@ -270,10 +280,15 @@ async function checkDesktop(cdp) {
       && top.figure.right <= top.profile.right + TOLERANCE,
     `figure ${top.figure.top}-${top.figure.right}, interests bottom ${top.interests.bottom}, sidebar right ${top.profile.right}`);
   check("no horizontal overflow on desktop", top.pageWidth <= top.viewport.width, `page ${top.pageWidth}px`);
+  checkNameOnOneLine(top, "desktop");
 
   const stuck = await measureAfter(cdp, "desktop", `window.scrollTo(0, ${STUCK_SCROLL})`);
   check("header folds after scrolling", stuck.compact && stuck.headerHeight < top.headerHeight,
     `compact ${stuck.compact}, ${top.headerHeight}px → ${stuck.headerHeight}px`);
+  const { monogram } = stuck;
+  check("monogram letters fit inside its box in the folded header",
+    monogram !== null && monogram.text.left >= monogram.box.left && monogram.text.right <= monogram.box.right,
+    monogram ? `letters ${monogram.text.left}-${monogram.text.right}, box ${monogram.box.left}-${monogram.box.right}` : "not shown");
   await checkSidebarInView(cdp, stuck, "a 900px window");
 
   const atResearch = await measureAfter(cdp, "desktop", `document.getElementById("research").scrollIntoView()`);
@@ -312,6 +327,11 @@ async function checkTallWindow(cdp) {
     `position ${stuck.profilePosition}, scrolls ${stuck.profileScrolls}, sidebar ${stuck.profile.top}-${stuck.profile.bottom}`);
 }
 
+/** Checks that the name heading in the sidebar (or, on phones, the profile) is not broken across lines. */
+function checkNameOnOneLine(measured, device) {
+  check(`sidebar name fits on one line on ${device}`, measured.nameLines === 1, `${measured.nameLines} lines`);
+}
+
 /** Checks that the navigation labels in a phone measurement keep at least MIN_LABEL_GAP between neighbors. */
 function checkLabelGaps(measured, device) {
   const gaps = measured.labels.slice(1).map((label, i) => Math.round(label.left - measured.labels[i].right));
@@ -324,15 +344,19 @@ async function checkPhone(cdp) {
   const phone = await measurePage(cdp, "phone");
   if (!phone) return;
   check("header scrolls away on phones", phone.headerPosition === "static", `position ${phone.headerPosition}`);
-  check("root node sits under the name gap on phones", phone.rootX !== null && near(phone.rootX, center(phone.gap)),
-    `root ${phone.rootX}, gap ${center(phone.gap)}`);
+  check("root node sits under the middle initial on phones", phone.rootX !== null && near(phone.rootX, center(phone.middle)),
+    `root ${phone.rootX}, middle initial ${center(phone.middle)}`);
   check("figure follows the research interests on phones, no wider than the desktop sidebar",
     phone.figure.width > 0 && phone.figure.top >= phone.interests.bottom && phone.figure.width <= DESKTOP_SIDEBAR_WIDTH + TOLERANCE,
     `figure ${phone.figure.width}px wide at ${phone.figure.top}, interests bottom ${phone.interests.bottom}`);
   checkLabelGaps(phone, "a 390px phone");
+  checkNameOnOneLine(phone, "a 390px phone");
   await open(cdp, NARROW_PHONE);
   const narrow = await measurePage(cdp, "narrow phone");
-  if (narrow) checkLabelGaps(narrow, "a 320px phone");
+  if (narrow) {
+    checkLabelGaps(narrow, "a 320px phone");
+    checkNameOnOneLine(narrow, "a 320px phone");
+  }
   check("no horizontal overflow on phones", phone.pageWidth <= phone.viewport.width, `page ${phone.pageWidth}px`);
 }
 

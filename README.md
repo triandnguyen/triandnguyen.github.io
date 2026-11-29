@@ -1,4 +1,4 @@
-# Tri-An Nguyen's academic website
+# Tri-An D. Nguyen's academic website
 
 A static academic profile for research in economics and computer science (EconCS). Built using the supplied research résumé and portrait, with an academic layout inspired by [Xintong Wang's homepage](https://xintongemilywang.github.io/).
 
@@ -33,7 +33,7 @@ Other files:
 - `assets/styles.css`: typography, colors, and responsive layout.
 - `assets/tree-nav.js`: draws the navigation tree and highlights the section in view. Add or rename a section by editing the links in the header `<ul>`; the tree follows. Text in a label wrapped in `<span class="nav-extra">` is hidden on phones, so "Honors & Awards" shows as "Honors" there.
 - `assets/learning-dynamics.js`: draws the rock–paper–scissors simplex. Its caption is in `index.html`.
-- `assets/profile.jpg`, `assets/Tri-An_Nguyen_CV.pdf`, `assets/ANL_2025_Certificate.pdf`, `assets/favicon.svg`: portrait, CV, ANL 2025 award certificate, and icon.
+- `assets/profile.jpg`, `assets/Tri-An_D_Nguyen_CV.pdf`, `assets/ANL_2025_Certificate.pdf`, `assets/favicon.svg`: portrait, CV, ANL 2025 award certificate, and icon.
 - `assets/anl2025-rufl-slides.pdf`: PDF export of the ANL 2025 RUFL talk slides (the same deck ANAC hosts as `.pptx`), so the CV can link slides that open in a browser.
 - `assets/scalable-opponent-strategy-estimation.pdf`: non-anonymous preprint of the TheWebConf 2027 submission, hosted here until it is on arXiv. It is built locally from the Overleaf source with `nonacm` and author affiliations; overwrite this file to update it, and replace the link with arXiv once posted.
 
@@ -50,12 +50,12 @@ Create the project environment once with `uv venv --no-python-downloads .venv`; 
 node scripts/check_layout.mjs            # layout and behavior in headless Chrome
 ```
 
-The layout check needs Node 20.12 or newer and a local Chrome. Copy `.env.example` to `.env` and set `CHROME_PATH`. It verifies the tree geometry (root under the gap in the name, outer labels flush with the rule), section highlighting and the header fold, that the sidebar stays in view in 900px and 720px tall windows (scrolling inside itself to reveal the figure) and fits whole in a 1320px one, the sidebar figure's placement, the phone layout, and the page with JavaScript disabled.
+The layout check needs Node 20.12 or newer and a local Chrome. Copy `.env.example` to `.env` and set `CHROME_PATH`. It verifies the tree geometry (root under the middle initial, outer labels flush with the rule), section highlighting and the header fold (with the TDN monogram inside its box), that the sidebar name fits on one line on desktop and phones, that the sidebar stays in view in 900px and 720px tall windows (scrolling inside itself to reveal the figure) and fits whole in a 1320px one, the sidebar figure's placement, the phone layout, and the page with JavaScript disabled.
 
 ## Publish updates
 
 GitHub Pages publishes from `main` and `/(root)`, with no custom deployment workflow. The empty `.nojekyll` file bypasses Jekyll processing. Validate changes, commit them, and push to `origin main` to update the site. GitHub's [publishing-source documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) describes this setup.
 
-To update the CV, copy the `Tri-An_Nguyen_CV.pdf` built by the CV project over `assets/Tri-An_Nguyen_CV.pdf`, keeping the same filename, then commit and push that file. All existing CV links will continue to work.
+To update the CV, copy the PDF built by the CV project over `assets/Tri-An_D_Nguyen_CV.pdf`, keeping that filename, then commit and push that file. All existing CV links will continue to work.
 
 `.env`, the virtual environment, preview screenshots, and local design notes are ignored by Git.
