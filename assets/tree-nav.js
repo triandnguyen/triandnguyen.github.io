@@ -17,6 +17,8 @@
   const ACTIVE_LINE = 0.25;
   // Distance (px) from the bottom of the page within which the last section counts as in view.
   const BOTTOM_SLACK = 4;
+  // Give the last on-page section time to highlight before an end-of-page link takes over.
+  const END_SECTION_LOOKAHEAD = 0.15;
 
   const html = document.documentElement;
   const header = document.querySelector(".tree-header");
@@ -33,10 +35,13 @@
     .map(link => [link, link.hash ? document.querySelector(link.hash) : null])
     .filter(([, section]) => section);
   const endLink = links.find(link => link.hasAttribute("data-highlight-at-end"));
+  const [lastLink, lastSection] = tracked.at(-1) ?? [];
   let active = null;
   let hovered = null;
+  let anchorAtBottom = null;
 
   const isFixed = () => getComputedStyle(header).position === "fixed";
+  const distanceToBottom = () => html.scrollHeight - window.innerHeight - window.scrollY;
 
   function add(tag, attrs) {
     const node = document.createElementNS(SVG_NS, tag);
@@ -89,18 +94,31 @@
 
   /** Updates the current location and branch highlight; returns whether the tree needs redrawing. */
   function updateActive() {
-    if (!tracked.length) return false;
+    if (!lastLink) return false;
     const line = header.getBoundingClientRect().bottom + window.innerHeight * ACTIVE_LINE;
     let current = tracked[0][0];
     for (const [link, section] of tracked) if (section.getBoundingClientRect().top <= line) current = link;
-    const atBottom = window.innerHeight + window.scrollY >= html.scrollHeight - BOTTOM_SLACK;
-    if (atBottom) current = tracked.at(-1)[0];
-    const highlighted = atBottom && endLink ? endLink : current;
+    const remainingScroll = distanceToBottom();
+    const atBottom = remainingScroll <= BOTTOM_SLACK;
+    if (!atBottom) anchorAtBottom = null;
+    const lastSectionVisible = lastSection.getBoundingClientRect().top < window.innerHeight;
+    const approachingEnd = remainingScroll <= window.innerHeight * END_SECTION_LOOKAHEAD;
+    if (atBottom || (endLink && lastSectionVisible && approachingEnd)) current = anchorAtBottom ?? lastLink;
+    const highlighted = atBottom && !anchorAtBottom ? (endLink ?? current) : current;
     if (highlighted === active) return false;
+    active?.classList.remove("is-active");
+    highlighted.classList.add("is-active");
     links.forEach(link => link.removeAttribute("aria-current"));
     current.setAttribute("aria-current", "location");
     active = highlighted;
     return true;
+  }
+
+  /** Honors the requested section when the browser can only scroll as far as the page end. */
+  function onAnchorNavigation() {
+    if (!endLink || distanceToBottom() > BOTTOM_SLACK) return;
+    anchorAtBottom = tracked.find(([link]) => link.hash === window.location.hash)?.[0] ?? null;
+    if (updateActive()) draw();
   }
 
   function onScroll() {
@@ -121,7 +139,16 @@
     link.addEventListener("pointerleave", () => { hovered = null; draw(); });
     link.addEventListener("focus", () => { hovered = link; draw(); });
     link.addEventListener("blur", () => { hovered = null; draw(); });
+    // Following the same section link again does not fire hashchange.
+    link.addEventListener("click", event => {
+      const isSameAnchor = link.hash && link.hash === window.location.hash;
+      const isModified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+      if (isSameAnchor && !isModified && !event.defaultPrevented && event.button === 0) {
+        requestAnimationFrame(onAnchorNavigation);
+      }
+    });
   });
+  window.addEventListener("hashchange", onAnchorNavigation);
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", relayout);
   document.fonts?.ready.then(relayout);
