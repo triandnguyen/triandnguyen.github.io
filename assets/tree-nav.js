@@ -1,5 +1,5 @@
 // Navigation tree in the page header. Draws straight edges from a root node under the middle initial of the name to
-// the five section links, highlights the branch to the section in view (an equilibrium path through a
+// the navigation links, highlights the branch for the content in view (an equilibrium path through a
 // game tree), and folds the header into a shorter tree with a monogram once the reader scrolls. Without JavaScript the
 // links still work on their own; this script only adds the drawing, highlighting, and folding.
 (function () {
@@ -32,6 +32,7 @@
   const tracked = links
     .map(link => [link, link.hash ? document.querySelector(link.hash) : null])
     .filter(([, section]) => section);
+  const endLink = links.find(link => link.hasAttribute("data-highlight-at-end"));
   let active = null;
   let hovered = null;
 
@@ -86,17 +87,19 @@
     html.classList.toggle("is-compact", window.scrollY > FOLD_SCROLL);
   }
 
-  /** Marks the link for the section in view; returns whether it changed. */
+  /** Updates the current location and branch highlight; returns whether the tree needs redrawing. */
   function updateActive() {
     if (!tracked.length) return false;
     const line = header.getBoundingClientRect().bottom + window.innerHeight * ACTIVE_LINE;
     let current = tracked[0][0];
     for (const [link, section] of tracked) if (section.getBoundingClientRect().top <= line) current = link;
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - BOTTOM_SLACK) current = tracked.at(-1)[0];
-    if (current === active) return false;
+    const atBottom = window.innerHeight + window.scrollY >= html.scrollHeight - BOTTOM_SLACK;
+    if (atBottom) current = tracked.at(-1)[0];
+    const highlighted = atBottom && endLink ? endLink : current;
+    if (highlighted === active) return false;
     links.forEach(link => link.removeAttribute("aria-current"));
     current.setAttribute("aria-current", "location");
-    active = current;
+    active = highlighted;
     return true;
   }
 

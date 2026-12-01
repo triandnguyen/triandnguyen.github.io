@@ -157,8 +157,8 @@ h3 { font-size: 1.03rem; font-weight: 600; line-height: 1.5; }
 .nav-edge.is-active { stroke: var(--color-accent); stroke-width: 2.2; }
 .nav-node { fill: var(--color-background); stroke: var(--color-node); stroke-width: 1.4; transition: fill 0.25s, stroke 0.25s; }
 .nav-node.is-hover { stroke: var(--color-accent); }
-.nav-node.is-active { fill: var(--color-accent); stroke: var(--color-accent); }
 .nav-node.is-terminal { fill: var(--color-wash); stroke: var(--color-accent); }
+.nav-node.is-active { fill: var(--color-accent); stroke: var(--color-accent); }
 .nav-root { fill: var(--color-text); }
 
 .page-layout {
@@ -264,6 +264,7 @@ main { min-width: 0; overflow-wrap: anywhere; }
 /* Text still to be supplied before publishing; scripts/check_site.py lists every element with this class. */
 .fill-in { padding: 0 0.3rem; border: 1px dashed var(--color-accent-soft); border-radius: 3px; color: var(--color-accent); }
 
+.cv-date { display: block; color: var(--color-muted); font-size: 0.875rem; }
 .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 1.4rem 0 2.5rem; border-top: 1px solid var(--color-rule); color: var(--color-muted); font-size: 0.8125rem; }
 
 @media (prefers-reduced-motion: reduce) {
