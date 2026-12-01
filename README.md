@@ -35,7 +35,7 @@ Other files:
 - `assets/learning-dynamics.js`: draws the rock–paper–scissors simplex. Its caption is in `index.html`.
 - `assets/profile.jpg`, `assets/Tri-An_D_Nguyen_CV.pdf`, `assets/ANL_2025_Certificate.pdf`, `assets/favicon.svg`: portrait, CV, ANL 2025 award certificate, and icon.
 - `assets/anl2025-rufl-slides.pdf`: PDF export of the ANL 2025 RUFL talk slides (the same deck ANAC hosts as `.pptx`), so the CV can link slides that open in a browser.
-- `assets/scalable-opponent-strategy-estimation.pdf`: non-anonymous preprint of the paper under review at TheWebConf 2027, in its extended arXiv layout, hosted here until it is on arXiv. It is built locally, unmodified, from the current Overleaf source; overwrite this file to update it, and replace the link with arXiv once posted.
+- `assets/scalable-opponent-strategy-estimation.pdf`: archived copy of the preprint. The Research section links to [arXiv](https://arxiv.org/abs/2611.40619).
 
 The site uses system fonts and no analytics or external runtime dependencies. JavaScript only enhances the page: without it, every link and all text still work, the tree's edges are not drawn, and the learning-dynamics figure stays hidden. Research summaries and dates come from the supplied résumé. Public GitHub links were checked against [Trian27](https://github.com/Trian27); negotiation links come from the reference homepage. Both papers are described as **under review** (TheWebConf 2027, ICRA 2027), matching the CV, without claiming acceptance.
 
