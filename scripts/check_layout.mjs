@@ -34,7 +34,10 @@ const SETTLE_MS = 400;
 const STARTUP_TIMEOUT_MS = 10000;
 // Chrome helpers can finish writing the profile after the main process exits.
 const PROFILE_CLEANUP_RETRIES = 3;
-const NAV_LEAVES = ["About", "Research", "Honors & Awards", "Community", "CV"];
+const CV_LABEL = "CV (PDF)";
+const NAV_LEAVES = ["About", "Research", "Honors & Awards", "Community", CV_LABEL];
+// Check the final on-page section a short distance before the page end.
+const APPROACH_TO_END = 0.125;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const near = (a, b) => Math.abs(a - b) <= TOLERANCE;
@@ -64,6 +67,10 @@ const MEASURE = `(() => {
   };
   const lineCount = element => new Set([...textRange(element).getClientRects()].map(rect => Math.round(rect.top))).size;
   const root = nav.querySelector(".nav-root");
+  const links = [...nav.querySelectorAll("ul a")];
+  const nodes = [...nav.querySelectorAll(".nav-node")];
+  const activeIndex = nodes.findIndex(node => node.classList.contains("is-active"));
+  const activeLink = links[activeIndex];
   return {
     rule: navBox,
     middle: box(found.middle),
@@ -71,10 +78,14 @@ const MEASURE = `(() => {
     monogram: found.monogram.getClientRects().length
       ? { box: box(found.monogram), text: box(textRange(found.monogram)) } : null,
     rootX: root ? navBox.left + Number(root.getAttribute("cx")) : null,
-    labels: [...nav.querySelectorAll("ul a")].map(link => ({ text: link.textContent.trim(), ...box(link) })),
-    linksResolve: [...nav.querySelectorAll("ul a")].every(link => !link.hash || document.querySelector(link.hash)),
-    nodes: nav.querySelectorAll(".nav-node").length,
-    active: nav.querySelector("ul a[aria-current]")?.textContent.trim() ?? null,
+    labels: links.map(link => {
+      const { fontFamily, fontSize, fontWeight, lineHeight } = getComputedStyle(link);
+      return { text: link.textContent.trim(), font: [fontFamily, fontSize, fontWeight, lineHeight].join(" / "), ...box(link) };
+    }),
+    linksResolve: links.every(link => !link.hash || document.querySelector(link.hash)),
+    cvLinks: [nav.querySelector("a[data-terminal]"), document.querySelector("#cv a")].map(link => link?.getAttribute("href")),
+    nodes: nodes.length,
+    active: activeLink?.classList.contains("is-active") ? activeLink.textContent.trim() : null,
     compact: document.documentElement.classList.contains("is-compact"),
     headerHeight: header.offsetHeight,
     headerPosition: getComputedStyle(header).position,
@@ -273,6 +284,9 @@ async function checkDesktop(cdp) {
     `${center(honors) - center(research)} vs ${center(community) - center(honors)}`);
   check("five leaf nodes are drawn", top.nodes === NAV_LEAVES.length, `${top.nodes} nodes`);
   check("About is highlighted at the top of the page", top.active === "About", `active ${top.active}`);
+  checkLabelTypography(top, "desktop");
+  const [headerCV, sectionCV] = top.cvLinks;
+  check("both CV links open the same PDF directly", headerCV?.endsWith(".pdf") && headerCV === sectionCV, top.cvLinks.join(", "));
   check("learning-dynamics figure is drawn", top.dynamicsHidden === false && top.simplexPoints > 100,
     `hidden ${top.dynamicsHidden}, ${top.simplexPoints} points`);
   check("figure sits under the research interests in the sidebar",
@@ -294,7 +308,7 @@ async function checkDesktop(cdp) {
   const atResearch = await measureAfter(cdp, "desktop", `document.getElementById("research").scrollIntoView()`);
   check("Research is highlighted when in view", atResearch.active === "Research", `active ${atResearch.active}`);
   const atBottom = await measureAfter(cdp, "desktop", "window.scrollTo(0, document.documentElement.scrollHeight)");
-  check("Community is highlighted at the bottom", atBottom.active === "Community", `active ${atBottom.active}`);
+  check("CV is highlighted at the bottom", atBottom.active === CV_LABEL, `active ${atBottom.active}`);
 }
 
 /** Checks that a scrolled-down desktop page keeps the sidebar stuck under the header and fully on screen, and that
@@ -325,6 +339,19 @@ async function checkTallWindow(cdp) {
     stuck.profilePosition === "sticky" && !stuck.profileScrolls && stuck.profile.top >= 0
       && stuck.profile.bottom <= stuck.viewport.height,
     `position ${stuck.profilePosition}, scrolls ${stuck.profileScrolls}, sidebar ${stuck.profile.top}-${stuck.profile.bottom}`);
+  const clicked = await measureAfter(cdp, "tall window", `document.querySelector('a[href="#community"]').click()`);
+  check("clicking Community highlights its branch on a tall desktop", clicked.active === "Community", `active ${clicked.active}`);
+  const beforeEnd = await measureAfter(cdp, "tall window",
+    `window.scrollTo(0, document.documentElement.scrollHeight - innerHeight * (1 + ${APPROACH_TO_END}))`);
+  check("scrolling through Community highlights its branch on a tall desktop", beforeEnd.active === "Community", `active ${beforeEnd.active}`);
+  const atBottom = await measureAfter(cdp, "tall window", "window.scrollTo(0, document.documentElement.scrollHeight)");
+  check("scrolling from Community to the bottom highlights CV", atBottom.active === CV_LABEL, `active ${atBottom.active}`);
+}
+
+/** Verifies that selection and link type do not change the navigation typography. */
+function checkLabelTypography(measured, device) {
+  const fonts = measured.labels.map(label => label.font);
+  check(`navigation typography is consistent on ${device}`, new Set(fonts).size === 1, fonts.join(", "));
 }
 
 /** Checks that the name heading in the sidebar (or, on phones, the profile) is not broken across lines. */
@@ -350,11 +377,13 @@ async function checkPhone(cdp) {
     phone.figure.width > 0 && phone.figure.top >= phone.interests.bottom && phone.figure.width <= DESKTOP_SIDEBAR_WIDTH + TOLERANCE,
     `figure ${phone.figure.width}px wide at ${phone.figure.top}, interests bottom ${phone.interests.bottom}`);
   checkLabelGaps(phone, "a 390px phone");
+  checkLabelTypography(phone, "a 390px phone");
   checkNameOnOneLine(phone, "a 390px phone");
   await open(cdp, NARROW_PHONE);
   const narrow = await measurePage(cdp, "narrow phone");
   if (narrow) {
     checkLabelGaps(narrow, "a 320px phone");
+    checkLabelTypography(narrow, "a 320px phone");
     checkNameOnOneLine(narrow, "a 320px phone");
   }
   check("no horizontal overflow on phones", phone.pageWidth <= phone.viewport.width, `page ${phone.pageWidth}px`);
