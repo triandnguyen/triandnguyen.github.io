@@ -319,6 +319,11 @@ main { min-width: 0; overflow-wrap: anywhere; }
   .site-footer { padding-bottom: 2rem; }
 }
 
+/* Keep the five header labels legible when the document label includes its file type. */
+@media (max-width: 360px) {
+  .tree-nav { margin-inline: 0.5rem; }
+}
+
 @media print {
   :root {
     color-scheme: light;
