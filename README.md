@@ -2,7 +2,7 @@
 
 A static academic profile for research in economics and computer science (EconCS). Built using the supplied research résumé and portrait, with an academic layout inspired by [Xintong Wang's homepage](https://xintongemilywang.github.io/).
 
-The public site is [triandnguyen.com](https://triandnguyen.com/), hosted by GitHub Pages from the root of the `main` branch in [Trian27/trian27.github.io](https://github.com/Trian27/trian27.github.io). The old address, `trian27.github.io`, redirects there.
+The public site is [triandnguyen.com](https://triandnguyen.com/), hosted by GitHub Pages from the root of the `main` branch in [triandnguyen/triandnguyen.github.io](https://github.com/triandnguyen/triandnguyen.github.io).
 
 ## Preview locally
 
@@ -37,7 +37,7 @@ Other files:
 - `assets/anl2025-rufl-slides.pdf`: PDF export of the ANL 2025 RUFL talk slides (the same deck ANAC hosts as `.pptx`), so the CV can link slides that open in a browser.
 - `assets/scalable-opponent-strategy-estimation.pdf`: archived copy of the preprint. The Research section links to [arXiv](https://arxiv.org/abs/2611.40619).
 
-The site uses system fonts and no analytics or external runtime dependencies. JavaScript only enhances the page: without it, every link and all text still work, the tree's edges are not drawn, and the learning-dynamics figure stays hidden. Research summaries and dates come from the supplied résumé. Public GitHub links were checked against [Trian27](https://github.com/Trian27); negotiation links come from the reference homepage. Both papers are described as **under review** (TheWebConf 2027, ICRA 2027), matching the CV, without claiming acceptance.
+The site uses system fonts and no analytics or external runtime dependencies. JavaScript only enhances the page: without it, every link and all text still work, the tree's edges are not drawn, and the learning-dynamics figure stays hidden. Research summaries and dates come from the supplied résumé. Public GitHub links were checked against [triandnguyen](https://github.com/triandnguyen); negotiation links come from the reference homepage. Both papers are described as **under review** (TheWebConf 2027, ICRA 2027), matching the CV, without claiming acceptance.
 
 ## Validate
 
@@ -54,7 +54,7 @@ The layout check needs Node 20.12 or newer and a local Chrome. Copy `.env.exampl
 
 ## Publish updates
 
-GitHub Pages publishes from `main` and `/(root)`, with no custom deployment workflow. The empty `.nojekyll` file bypasses Jekyll processing. The `CNAME` file sets the custom domain. The domain is registered at Spaceship, and its DNS there points the apex at GitHub Pages' four A and four AAAA addresses and `www` at `trian27.github.io` (GitHub's [custom-domain documentation](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) lists them). Validate changes, commit them, and push to `origin main` to update the site. GitHub's [publishing-source documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) describes this setup.
+GitHub Pages publishes from `main` and `/(root)`, with no custom deployment workflow. The empty `.nojekyll` file bypasses Jekyll processing. The `CNAME` file sets the custom domain. The domain is registered at Spaceship, and its DNS there points the apex at GitHub Pages' four A and four AAAA addresses and `www` at `triandnguyen.github.io` (GitHub's [custom-domain documentation](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) lists them). Validate changes, commit them, and push to `origin main` to update the site. GitHub's [publishing-source documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) describes this setup.
 
 To update the CV, copy the PDF built by the CV project over `assets/Tri-An_D_Nguyen_CV.pdf`, keeping that filename, then commit and push that file. All existing CV links will continue to work.
 
